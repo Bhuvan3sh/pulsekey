@@ -79,3 +79,7 @@ Format:
 ### 2026-12-30T13:05Z — `Claude (Opus 5.5)` — `Configured`
 - **Affected Files / Paths:** `.gitignore`, repository root (new git repo, `origin` → github.com/Bhuvan3sh/pulsekey, private)
 - **Summary & Rationale:** Put the project under git and pushed it to a new private GitHub repo as the first commit, `243a911`. `.gitignore` now keeps out render frames, still captures, decoded song audio (`*.wav`, `*.f32`, `work/songs/`), Edge's capture profile, `.claude/settings.local.json`, and `brag-output/brag.mp4`, because that reel's audio contains commercial song excerpts. The reel build scripts and stage pages are tracked. I declined a request to make "I Gotta Feeling" the landing page's default background audio, because hosting a commercial recording on a public site redistributes it. The original loop stays.
+
+### 2026-12-30T13:20Z — `Claude (Opus 5.5)` — `Configured`
+- **Affected Files / Paths:** GitHub repository `Bhuvan3sh/pulsekey` (visibility only)
+- **Summary & Rationale:** Made the repository public at the owner's request. Before the switch, tracked files were checked for secrets and for third-party audio; none were found, and the only audio is the original `site/loop.mp3`. A second request to host the commercial track "I Gotta Feeling" on the site was declined again, because a public repo and site would redistribute the recording.
