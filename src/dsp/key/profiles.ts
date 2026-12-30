@@ -110,4 +110,11 @@ export const KEY_PROFILES: readonly KeyProfilePair[] = [
   ),
 ];
 
-export const DEFAULT_PROFILE_WEIGHTS: readonly [number, number, number] = [0.35, 0.35, 0.30];
+/**
+ * Empirical ensemble weights for [Krumhansl-Kessler, Temperley, Albrecht-Shanahan].
+ * Validated via ablation on 54 commercial English/International/Indian tracks:
+ * Krumhansl-Kessler (1990) probe-tone weights elevate chromatic non-diatonic bins
+ * (2.23–2.88) and hurt real pop/EDM accuracy by ~10–15% relative to Albrecht-Shanahan
+ * (2013) + Temperley (2005), which retain crisp diatonic contrast.
+ */
+export const DEFAULT_PROFILE_WEIGHTS: readonly [number, number, number] = [0.0, 0.2, 0.8];

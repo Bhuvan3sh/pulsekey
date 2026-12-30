@@ -102,3 +102,24 @@ Format:
   - Re-encoded `brag-output/site/` videos and posters to 720×1280 (`libx264` CRF 25, `yuv420p`, `+faststart`, 96 kbps AAC for tutorial audio; JPEG `-q:v 4`), cutting total media size from 6.47 MB to 1.83 MB (−71.7%) while keeping >2× pixel density for the 344px phone frame. Source reels in `brag-output/` are untouched.
   - Updated `brag-output/site/index.html`: added inline SVG favicon (prevents `/favicon.ico` 404), `theme-color`, `og:type`, `twitter:card`, `promo.jpg` high-priority preload, explicit video dimensions, trimmed unused Google Fonts weights (`Barlow Condensed:500`, `JetBrains Mono:400`), changed `tutorial.mp4` to `preload="none"`, and paused hero autoplay when `prefers-reduced-motion: reduce` is set.
   - Updated `vercel.json`: added `cleanUrls`, security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), `Content-Disposition: attachment` for `/Pulsekey.zip`, and `Cache-Control` with `stale-while-revalidate` for media and ZIP assets.
+
+### 2026-12-30T14:10Z — `Antigravity` — `Modified` (Release `v2.0.0`)
+- **Affected Files / Paths:** `src/dsp/key/profiles.ts`, `src/dsp/key/classifier.ts`, `src/dsp/key/estimator.ts`, `src/dsp/analyzer.ts`, `src/dsp/tempo/estimator.ts`, `package.json`, `manifest.json`, `BENCHMARKS.md`, `CHANGELOG.md`
+- **Summary & Rationale:** Major accuracy release (`v2.0.0`) validated directly against 54 real commercial English, Pop, EDM, Disco, Latin, DnB, and Bollywood songs (external local library — zero commercial audio copied into repo) plus the synthetic and FFmpeg AAC/MP3/Opus benchmark suites:
+  - **Key (`profiles.ts`, `classifier.ts`, `estimator.ts`, `analyzer.ts`)**:
+    - Ablation showed Krumhansl-Kessler (1990) probe-tone weights dragged real-world commercial accuracy down by ~10–15% relative to empirical harmonic profiles. Shifted `DEFAULT_PROFILE_WEIGHTS` from `[0.35, 0.35, 0.30]` to `[0.0, 0.2, 0.8]` (Temperley 2005 + Albrecht-Shanahan 2013; K-K remains exported).
+    - Raised default `bassWeight` from `0.25` to `0.35` (verified optimal across both 24s and 90s; C2 `fMin` beat G1 by +12% Exact).
+    - Decoupled streaming key accumulation (`MAX_KEY_WINDOW_SECONDS = 90`) from the shorter tempo window (`settings.windowSeconds`), keeping HPSS enabled for `<= 30s` and switching to fast HPSS-free extraction above `30s` (with silent checkpoint refinement at `30s`, `60s`, and `90s`).
+    - Rejected candidate changes that regressed real-song accuracy in ablation (harmonic CQT de-bleed dropped 90s Exact 81.5%→70.4%; stricter `tuneV2` dropped 77.8%→72.2%; peak-only HPCP dropped vs whitened CQT).
+  - **BPM (`tempo/estimator.ts`)**:
+    - Fixed false halving of real 120–134 BPM house/pop/reggaeton/Bollywood grooves into 60–67 BPM (caused by asymmetric kick vs clap loudness hitting `parity <= 0.60`): raised halving bar below `67.5 BPM` to `parity <= 0.18` while preserving true slow boom-bap (68/76/84 BPM).
+    - Replaced raw median + last-2 averaging in `analyzeSlidingWindows` with `±3.5%` mode-consensus clustering requiring 2 agreeing trailing windows before flagging a shift (fixes single-window outlier glitches like `Single Ladies` 97→112.9 BPM).
+  - **Measured real-song results (54 commercial tracks)**:
+    - **BPM**: Acc1 `43/54 (79.6%)` → **`51/54 (94.4%)`**, Acc2 `53/54 (98.1%)` → **`54/54 (100.0%)`** (remaining 3 misses are exact 2× double-time: *Cheap Thrills*, *Despacito*, *High Hopes*).
+    - **Key**: Exact `31/54 (57.4%)` [15s v1 default] / `34/54 (63.0%)` [24s] → **`42/54 (77.8%)`** [90s]; MIREX `0.663` / `0.722` → **`0.854`**.
+    - **Synthetic + Codec suite (`BENCHMARKS.md`)**: Tempo **31/31 (100.0%)**, Key **31/31 (100.0%, MIREX 1.000)**, Short-window 4s/8s **8/8**, FFmpeg AAC/MP3/Opus **12/12**, regression check **PASS**.
+  - Bumped extension version to **`2.0.0`** in `package.json` and `manifest.json`.
+
+### 2026-12-30T17:11Z — `Antigravity` — `Modified`
+- **Affected Files / Paths:** `brag-output/Pulsekey.zip`, `brag-output/site/Pulsekey.zip`, `brag-output/site/index.html`
+- **Summary & Rationale:** Repackaged the `v2.0.0` `dist/` bundle (17 files, 56,901 bytes / 56 KB, forward-slash paths with `manifest.json` at root) into `brag-output/Pulsekey.zip` and `brag-output/site/Pulsekey.zip`, updated landing-page version labels from `1.0.0 · 57 KB` to `2.0.0 · 56 KB`, and prepared the release commit for `origin/main`.

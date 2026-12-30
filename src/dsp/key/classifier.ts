@@ -21,7 +21,7 @@ export interface KeyClassificationOptions {
   tuningCents?: number;
   /** Relative weights for [Krumhansl-Kessler, Temperley, Albrecht-Shanahan]. */
   profileWeights?: readonly [number, number, number];
-  /** Weight of bass chroma (< 250 Hz) when blending with full chroma (default 0.25). */
+  /** Weight of bass chroma (< 250 Hz) when blending with full chroma (default 0.35). */
   bassWeight?: number;
 }
 
@@ -247,7 +247,7 @@ export function classifyKeyFromChroma(
     options.tuningCents !== undefined && Number.isFinite(options.tuningCents)
       ? options.tuningCents
       : 0;
-  const bassWeight = options.bassWeight ?? 0.25;
+  const bassWeight = options.bassWeight ?? 0.35;
   const rawWeights = options.profileWeights ?? DEFAULT_PROFILE_WEIGHTS;
   const weightSum = rawWeights[0] + rawWeights[1] + rawWeights[2];
   const weights: readonly [number, number, number] =

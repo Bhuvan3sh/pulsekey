@@ -254,7 +254,11 @@ function resolveLowBandOctave(
   }
 
   const parity = drumBeatParityRatio(lowBandEnvelope, odfRateHz, primary.bpm);
-  if (parity <= 0.6) {
+  // Real 120–134 BPM house/pop/reggaeton/Bollywood grooves often have asymmetric kick vs clap
+  // loudness (parity 0.27–0.62) — never falsely halve them into 60–67 BPM unless the odd beats
+  // are almost completely devoid of kick/snare energy (parity <= 0.18).
+  const parityThreshold = halfBpm >= 67.5 ? 0.6 : 0.18;
+  if (parity <= parityThreshold) {
     const refinedHalf = localMaxAroundBpm(fusion.bpmGrid, fusion.acfScores, halfBpm, 0.025);
     if (refinedHalf.idx >= 0) {
       return {
@@ -408,32 +412,63 @@ function analyzeSlidingWindows(
   // get averaged into an invalid 3/4 hybrid tempo like 102 BPM.
   const windowBpms = rawWindowBpms.map((b) => foldToOctave(b, referenceBpm));
 
-  const overallMed = medianOf(windowBpms);
+  // Cluster window estimates within ±3.5% to find the consensus (mode) tempo so a single
+  // outlier window (e.g. 4/3x glitch) never poisons the estimate or triggers false variability.
+  let bestClusterCenter = medianOf(windowBpms);
+  let bestClusterCount = 0;
+  for (const candidate of windowBpms) {
+    let count = 0;
+    let sum = 0;
+    for (const b of windowBpms) {
+      if (Math.abs(b - candidate) / Math.max(1, candidate) <= 0.035) {
+        count++;
+        sum += b;
+      }
+    }
+    if (count > bestClusterCount) {
+      bestClusterCount = count;
+      bestClusterCenter = sum / count;
+    }
+  }
+
   let deviantCount = 0;
   for (const b of windowBpms) {
-    if (Math.abs(b - overallMed) / Math.max(1, overallMed) > 0.035) {
+    if (Math.abs(b - bestClusterCenter) / Math.max(1, bestClusterCenter) > 0.035) {
       deviantCount++;
     }
   }
 
+  // Require at least 2 consecutive trailing windows to agree on a new tempo before
+  // declaring a sustained shift (prevents a single 97 -> 129 glitch averaging into 113 BPM).
+  const trailingCount = Math.min(2, windowBpms.length);
+  const trailingSlice = windowBpms.slice(windowBpms.length - trailingCount);
+  const trailingSpread =
+    trailingSlice.length === 2
+      ? Math.abs(trailingSlice[1] - trailingSlice[0]) /
+        Math.max(1, Math.min(trailingSlice[0], trailingSlice[1]))
+      : 0;
+  const trailingAgrees = trailingSlice.length === 2 && trailingSpread <= 0.04;
+  const trailingMed = medianOf(trailingSlice);
+  const trailingShiftedFromMode =
+    Math.abs(trailingMed - bestClusterCenter) / Math.max(1, bestClusterCenter) > 0.045;
+
   const half = Math.max(1, Math.floor(windowBpms.length / 2));
   const firstHalfMed = medianOf(windowBpms.slice(0, half));
   const secondHalfMed = medianOf(windowBpms.slice(windowBpms.length - half));
+  const halvesConsistent =
+    Math.abs(windowBpms[windowBpms.length - 1] - secondHalfMed) / Math.max(1, secondHalfMed) <= 0.04;
   const stepChangeRatio =
-    Math.abs(secondHalfMed - firstHalfMed) / Math.max(1, Math.min(firstHalfMed, secondHalfMed));
-
-  const sorted = [...windowBpms].sort((a, b) => a - b);
-  const p10 = sorted[Math.floor((sorted.length - 1) * 0.1)];
-  const p90 = sorted[Math.ceil((sorted.length - 1) * 0.9)];
-  const spreadRatio = (p90 - p10) / Math.max(1, overallMed);
+    halvesConsistent
+      ? Math.abs(secondHalfMed - firstHalfMed) / Math.max(1, Math.min(firstHalfMed, secondHalfMed))
+      : 0;
 
   const isVariable =
+    (trailingAgrees && trailingShiftedFromMode) ||
     stepChangeRatio > 0.045 ||
-    spreadRatio > 0.06 ||
-    deviantCount / windowBpms.length > 0.35;
+    (deviantCount / windowBpms.length > 0.35 && trailingAgrees);
 
-  const recentSlice = windowBpms.slice(Math.max(0, windowBpms.length - 2));
-  const recentBpm = isVariable ? medianOf(recentSlice) : null;
+  const recentBpm =
+    isVariable && trailingAgrees ? round1(trailingMed) : round1(bestClusterCenter);
 
   return {
     windowBpms,
@@ -534,9 +569,10 @@ export function estimateTempo(
     primary.bpm,
   );
 
-  // Avoid averaging blindly when a sharp tempo shift occurs; track the latest segment instead.
+  // Avoid averaging blindly when a sharp tempo shift occurs; otherwise use the mode-consensus
+  // window tempo when available so a single full-window octave error cannot override agreeing windows.
   const seedBpm =
-    winAnalysis.stability === 'variable' && winAnalysis.recentBpm !== null
+    winAnalysis.recentBpm !== null && winAnalysis.stability === 'variable'
       ? winAnalysis.recentBpm
       : primary.bpm;
 

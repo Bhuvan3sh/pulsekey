@@ -1,6 +1,6 @@
 {
   "name": "pulsekey",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Local-only Chromium MV3 extension that detects musical key and BPM from the active tab.",
   "license": "MIT",

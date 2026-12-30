@@ -200,7 +200,10 @@ export function estimateKeyWithChroma(
   const lowPowerMode = options.lowPowerMode ?? false;
   const fftSize = options.fftSize ?? 4096;
   const hopSize = options.hopSize ?? 2048;
-  const useHpss = options.useHpss ?? !lowPowerMode;
+  const durationSec = samples.length / sampleRate;
+  // On long excerpts (>30s), natural chroma averaging outperforms median HPSS masking
+  // while cutting CPU cost dramatically for low-end devices.
+  const useHpss = options.useHpss ?? (!lowPowerMode && durationSec <= 30);
   const detectModulation = options.detectModulation ?? true;
 
   if (!samples || samples.length < fftSize || sampleRate <= 0) {
