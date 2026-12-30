@@ -83,3 +83,7 @@ Format:
 ### 2026-12-30T13:20Z — `Claude (Opus 5.5)` — `Configured`
 - **Affected Files / Paths:** GitHub repository `Bhuvan3sh/pulsekey` (visibility only)
 - **Summary & Rationale:** Made the repository public at the owner's request. Before the switch, tracked files were checked for secrets and for third-party audio; none were found, and the only audio is the original `site/loop.mp3`. A second request to host the commercial track "I Gotta Feeling" on the site was declined again, because a public repo and site would redistribute the recording.
+
+### 2026-12-30T11:19Z — `Antigravity` — `Modified` / `Deleted`
+- **Affected Files / Paths:** `brag-output/site/index.html`, `brag-output/site/loop.mp3` (deleted)
+- **Summary & Rationale:** Removed background music from the landing page at the user's request. Deleted `brag-output/site/loop.mp3`, removed the header sound toggle (`#snd`), the music-driven VU meter faceplate (`.face`) and its unused CSS, the footer background-music note, and the Web Audio playback/autoplay script, keeping only the clipboard copy handler for `chrome://extensions`. Updated the mobile header rule so the `Install` link remains visible on narrow screens (`<=860px`) while `Instagram` hides below `480px`. The muted `promo.mp4` loop and user-controlled `tutorial.mp4` walkthrough are unchanged.
