@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<title>Pulsekey reel v2 stage</title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="app.css" />
+<style>
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0c0d0f; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0c0d0f; }
+
+  /* ---------- straps (sharp captions) ---------- */
+  #caps { position: absolute; left: 80px; right: 80px; top: 262px; height: 320px; }
+  .cap { position: absolute; left: 0; top: 0; display: none; }
+  .cap-line { display: block; height: 150px; white-space: nowrap; }
+  .cap-word {
+    display: inline-block; margin-right: 0.18em;
+    font-family: 'Bahnschrift', var(--font-sans); font-stretch: 75%; font-weight: 600;
+    font-size: 146px; line-height: 150px; letter-spacing: -0.01em; text-transform: uppercase;
+    color: #f3eee6; font-variant-numeric: tabular-nums;
+  }
+  .cap-word.strap { background: var(--accent); color: var(--ink-on-accent); padding: 0 26px; margin-left: -4px; }
+  .cap-word.dim { color: #a9a196; }
+
+  /* ---------- screen-recording viewport ---------- */
+  #viewport { position: absolute; left: 0; top: 600px; width: 1080px; height: 960px; overflow: hidden; background: #0c0d0f; }
+  #cam { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform-origin: 0 0; }
+
+  /* ---------- browser window (generic Chromium-style chrome) ---------- */
+  .win { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: #2a2d33; outline: 1px solid rgba(255,255,255,0.08);
+    font-family: 'Segoe UI', system-ui, sans-serif; color: #e3e5e8; }
+  .tabstrip { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #1b1d21; }
+  .tab { position: absolute; left: 8px; top: 6px; width: 300px; height: 34px; background: #2a2d33; border-radius: 8px 8px 0 0;
+    display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; font-size: 12.5px; color: #e3e5e8; }
+  .tab-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab .x { color: #9aa0a8; font-size: 13px; }
+  .newtab { position: absolute; left: 318px; top: 12px; color: #9aa0a8; font-size: 18px; line-height: 1; }
+  .winctl { position: absolute; right: 0; top: 0; height: 32px; display: flex; }
+  .winctl span { width: 46px; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .winctl svg { width: 10px; height: 10px; stroke: #c9ccd2; fill: none; stroke-width: 1; }
+  .toolbar { position: absolute; left: 0; right: 0; top: 40px; height: 44px; background: #2a2d33; border-bottom: 1px solid #1b1d21; }
+  .tb-ico { position: absolute; top: 8px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .tb-ico svg { width: 16px; height: 16px; stroke: #c9ccd2; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tb-ico[data-pressed='true'] { background: #3a3e46; }
+  .omni { position: absolute; left: 112px; width: 990px; top: 6px; height: 32px; border-radius: 16px; background: #1b1d21;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 13.5px; color: #e3e5e8; }
+  .omni svg { width: 14px; height: 14px; stroke: #9aa0a8; fill: none; stroke-width: 1.6; flex-shrink: 0; }
+  .omni .path { color: #9aa0a8; }
+  .omni .star { margin-left: auto; }
+  .pk-ext svg.mark { width: 18px; height: 18px; stroke: none; }
+  .badge { position: absolute; right: -5px; bottom: -1px; min-width: 22px; height: 13px; padding: 0 3px; border-radius: 3px;
+    background: #e2a452; color: #171614; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; font-family: 'Segoe UI', sans-serif; }
+  .avatar { position: absolute; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: #6b7f5f; color: #10140e; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+  /* ---------- Crateline (original streaming page) ---------- */
+  .page { position: absolute; left: 0; right: 0; top: 85px; bottom: 0; background: #0f1216; overflow: hidden; }
+  .cl-head { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: 28px; padding: 0 28px; }
+  .cl-logo { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; color: #eef1f4; }
+  .cl-logo i { display: block; width: 6px; border-radius: 2px; background: #43c6d9; }
+  .cl-nav { display: flex; gap: 20px; font-size: 14px; color: #8b95a1; }
+  .cl-nav b { color: #eef1f4; font-weight: 600; }
+  .cl-search { margin-left: auto; width: 320px; height: 34px; border-radius: 8px; background: #1a1f26; color: #6f7a87; font-size: 13.5px; display: flex; align-items: center; padding: 0 14px; }
+  .cl-av { width: 30px; height: 30px; border-radius: 50%; background: #2a323c; }
+  .art { position: absolute; left: 28px; top: 80px; width: 300px; height: 300px; border-radius: 6px; overflow: hidden; }
+  .art svg { width: 100%; height: 100%; display: block; }
+  .info { position: absolute; left: 356px; top: 92px; width: 500px; }
+  .info .np { font-size: 13px; color: #8b95a1; }
+  .info .title { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; color: #f2f4f6; white-space: nowrap; }
+  .info .artist { font-size: 18px; color: #c3cad2; margin-top: 8px; }
+  .info .meta { font-size: 13.5px; color: #6f7a87; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .actions { display: flex; align-items: center; gap: 16px; margin-top: 26px; }
+  .playbig { width: 52px; height: 52px; border-radius: 50%; background: #43c6d9; display: flex; align-items: center; justify-content: center; }
+  .playbig svg { width: 20px; height: 20px; fill: #0b1d21; }
+  .pill-btn { height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid #36404b; color: #c3cad2; font-size: 13.5px; display: flex; align-items: center; }
+  .wave { position: absolute; left: 356px; top: 300px; width: 500px; height: 80px; display: flex; align-items: center; gap: 2px; }
+  .wave i { flex: 1; display: block; border-radius: 1px; background: #36404b; }
+  .wave i[data-played='true'] { background: #43c6d9; }
+  .queue { position: absolute; left: 888px; right: 28px; top: 80px; bottom: 104px; border-radius: 8px; background: #151a20; padding: 16px; }
+  .queue h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: #eef1f4; }
+  .qrow { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; height: 56px; padding: 0 8px; border-radius: 6px; }
+  .qrow[data-current='true'] { background: #1d242c; }
+  .qrow .qt { width: 40px; height: 40px; border-radius: 4px; }
+  .qrow .qn { font-size: 14px; color: #eef1f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qrow[data-current='true'] .qn { color: #43c6d9; }
+  .qrow .qa { font-size: 12.5px; color: #8b95a1; }
+  .qrow .qd { font-size: 12.5px; color: #8b95a1; font-variant-numeric: tabular-nums; }
+  .transport { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #151a20; border-top: 1px solid #1f262e; }
+  .tp-now { position: absolute; left: 20px; top: 16px; display: flex; align-items: center; gap: 12px; }
+  .tp-now .qt { width: 48px; height: 48px; border-radius: 4px; }
+  .tp-now .n { font-size: 14px; color: #eef1f4; }
+  .tp-now .a { font-size: 12.5px; color: #8b95a1; }
+  .ctl { position: absolute; top: 12px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .ctl svg { width: 18px; height: 18px; fill: #c3cad2; }
+  .ctl.play { background: #f2f4f6; } .ctl.play svg { fill: #0f1216; width: 14px; height: 14px; }
+  .ctl[data-pressed='true'] { background: #2a323c; }
+  .prog { position: absolute; left: 440px; width: 400px; top: 58px; height: 4px; border-radius: 2px; background: #2a323c; }
+  .prog i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #c3cad2; }
+  .ptime { position: absolute; top: 51px; font-size: 11.5px; color: #8b95a1; font-variant-numeric: tabular-nums; }
+  .vol { position: absolute; right: 24px; top: 34px; width: 110px; height: 4px; border-radius: 2px; background: #2a323c; }
+  .vol i { position: absolute; left: 0; top: 0; bottom: 0; width: 70%; border-radius: 2px; background: #c3cad2; }
+
+  /* ---------- extension popup (browser-hosted) ---------- */
+  #popup { position: absolute; left: 824px; top: 86px; width: 360px; border-radius: 8px; overflow: hidden;
+    outline: 1px solid rgba(255,255,255,0.14); transform-origin: 92% 0; display: none; }
+  #popup .shell { min-height: 0; }
+  .cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; transform-origin: 3px 2px; pointer-events: none; }
+
+  /* ---------- outro ---------- */
+  #outro { position: absolute; inset: 0; display: none; }
+  .o-mark { position: absolute; left: 50%; top: 560px; width: 200px; height: 200px; margin-left: -100px; }
+  .o-name { position: absolute; left: 0; right: 0; top: 800px; text-align: center; margin: 0; font-family: 'Bahnschrift', sans-serif; font-stretch: 75%; font-weight: 600; font-size: 210px; line-height: 1; color: #f3eee6; text-transform: uppercase; }
+  .o-line { position: absolute; left: 0; right: 0; top: 1030px; text-align: center; margin: 0; font-family: 'Bahnschrift', sans-serif; font-stretch: 75%; font-weight: 600; font-size: 68px; color: #f3eee6; text-transform: uppercase; }
+  .o-line .strap { background: var(--accent); color: var(--ink-on-accent); padding: 0 14px; }
+  .o-sub { position: absolute; left: 0; right: 0; top: 1130px; text-align: center; margin: 0; font-size: 38px; color: #a9a196; }
+  .o-cta { position: absolute; left: 50%; top: 1290px; display: inline-flex; align-items: center; gap: 16px; height: 92px; padding: 0 46px; border-radius: 8px;
+    background: var(--accent); color: var(--ink-on-accent); font-size: 42px; font-weight: 600; white-space: nowrap; }
+  .o-cta svg { width: 34px; height: 34px; }
+  .guide { position: absolute; pointer-events: none; z-index: 99; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="caps"></div>
+
+  <div id="viewport">
+    <div id="cam">
+      <div class="win" id="win">
+        <div class="tabstrip">
+          <div class="tab"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="3" width="3" height="8" rx="1" fill="#43c6d9"/><rect x="6" y="1" width="3" height="12" rx="1" fill="#43c6d9"/><rect x="10" y="4" width="3" height="6" rx="1" fill="#43c6d9"/></svg><span class="tab-title" id="tab-title"></span><span class="x">✕</span></div>
+          <div class="newtab">+</div>
+          <div class="winctl">
+            <span><svg viewBox="0 0 10 10"><path d="M0 5H10"/></svg></span>
+            <span><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg></span>
+            <span><svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10"/></svg></span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="tb-ico" style="left:10px"><svg viewBox="0 0 16 16"><path d="M10 3L5 8L10 13"/></svg></div>
+          <div class="tb-ico" style="left:42px"><svg viewBox="0 0 16 16"><path d="M6 3L11 8L6 13"/></svg></div>
+          <div class="tb-ico" style="left:74px"><svg viewBox="0 0 16 16"><path d="M13 8A5 5 0 1 1 11.4 4.3"/><path d="M13 2.5V5.5H10"/></svg></div>
+          <div class="omni"><svg viewBox="0 0 14 14"><path d="M2 5H12M2 9H12"/><circle cx="5" cy="5" r="1.6" fill="#1b1d21"/><circle cx="9" cy="9" r="1.6" fill="#1b1d21"/></svg><span>crateline.app<span class="path" id="omni-path"></span></span><svg class="star" viewBox="0 0 14 14"><path d="M7 1.5L8.7 5L12.5 5.5L9.7 8.1L10.4 12L7 10.1L3.6 12L4.3 8.1L1.5 5.5L5.3 5Z"/></svg></div>
+          <div class="tb-ico" style="left:1120px"><svg viewBox="0 0 16 16"><path d="M6 2.5H9V4.5A1.5 1.5 0 0 0 12 4.5V2.5H13.5V6.5H11.5A1.5 1.5 0 0 0 11.5 9.5H13.5V13.5H2.5V9.5H4.5A1.5 1.5 0 0 0 4.5 6.5H2.5V2.5H6Z"/></svg></div>
+          <div class="tb-ico pk-ext" id="pk-ext" style="left:1154px"><svg class="mark" viewBox="0 0 16 16"><rect x="2" y="6" width="2.5" height="6" fill="#efe9df"/><rect x="6.75" y="2" width="2.5" height="12" fill="#e2a452"/><rect x="11.5" y="5" width="2.5" height="7" fill="#efe9df"/></svg><span class="badge" id="badge" style="display:none"></span></div>
+          <div class="avatar" style="left:1196px">B</div>
+          <div class="tb-ico" style="left:1236px"><svg viewBox="0 0 16 16"><circle cx="8" cy="3.5" r="0.6"/><circle cx="8" cy="8" r="0.6"/><circle cx="8" cy="12.5" r="0.6"/></svg></div>
+        </div>
+
+        <div class="page">
+          <div class="cl-head">
+            <div class="cl-logo"><span style="display:flex;gap:3px;align-items:flex-end;height:18px"><i style="height:10px"></i><i style="height:18px"></i><i style="height:13px"></i></span>crateline</div>
+            <div class="cl-nav"><b>Home</b><span>Browse</span><span>Crates</span></div>
+            <div class="cl-search">Search tracks, artists, crates</div>
+            <div class="cl-av"></div>
+          </div>
+          <div class="art" id="art"></div>
+          <div class="info">
+            <div class="np">Now playing</div>
+            <div class="title" id="p-title"></div>
+            <div class="artist" id="p-artist"></div>
+            <div class="meta" id="p-meta"></div>
+            <div class="actions">
+              <div class="playbig"><svg viewBox="0 0 20 20"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></svg></div>
+              <div class="pill-btn">Add to crate</div>
+              <div class="pill-btn">Share</div>
+            </div>
+          </div>
+          <div class="wave" id="wave"></div>
+          <div class="queue"><h3>Up next</h3><div id="queue"></div></div>
+          <div class="transport">
+            <div class="tp-now"><div class="qt" id="tp-tile"></div><div><div class="n" id="tp-title"></div><div class="a" id="tp-artist"></div></div></div>
+            <div class="ctl" style="left:552px"><svg viewBox="0 0 18 18"><path d="M3 5H11L9 3M15 13H7L9 15" stroke="#c3cad2" stroke-width="1.5" fill="none"/></svg></div>
+            <div class="ctl" style="left:588px"><svg viewBox="0 0 18 18"><rect x="3" y="4" width="2" height="10"/><path d="M15 4V14L6 9Z"/></svg></div>
+            <div class="ctl play" style="left:624px"><svg viewBox="0 0 14 14"><rect x="3" y="2" width="3" height="10" rx="0.5"/><rect x="8" y="2" width="3" height="10" rx="0.5"/></svg></div>
+            <div class="ctl" id="next-btn" style="left:660px"><svg viewBox="0 0 18 18"><path d="M3 4V14L12 9Z"/><rect x="13" y="4" width="2" height="10"/></svg></div>
+            <div class="ctl" style="left:696px"><svg viewBox="0 0 18 18"><path d="M4 7V5H14V7M14 11V13H4V11" stroke="#c3cad2" stroke-width="1.5" fill="none"/></svg></div>
+            <span class="ptime" id="t-cur" style="left:396px"></span>
+            <div class="prog"><i id="prog-fill"></i></div>
+            <span class="ptime" id="t-len" style="left:852px"></span>
+            <div class="vol"><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div id="popup"></div>
+      <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M3 2 L3 19 L7.5 14.8 L10.6 21.5 L13.4 20.2 L10.4 13.6 L16.5 13.4 Z" fill="#ffffff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <div id="outro">
+    <svg class="o-mark" id="o-mark" viewBox="0 0 16 16"><rect id="om1" x="2" y="6" width="2.5" height="6" fill="#efe9df"/><rect id="om2" x="6.75" y="2" width="2.5" height="12" fill="#e2a452"/><rect id="om3" x="11.5" y="5" width="2.5" height="7" fill="#efe9df"/></svg>
+    <h1 class="o-name" id="o-name">Pulsekey</h1>
+    <p class="o-line" id="o-line">BPM + key from <span class="strap">any tab</span></p>
+    <p class="o-sub" id="o-sub">100% local. Nothing uploaded.</p>
+    <div class="o-cta" id="o-cta">Link in bio<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M3 8H12.5"/><path d="M9 4.5L12.5 8L9 11.5"/></svg></div>
+  </div>
+</div>
+
+<script src="timeline.js"></script>
+<script src="data.js"></script>
+<script>
+const { SONGS, SEGS, DURATION, at } = globalThis.TIMELINE;
+const DATA = globalThis.DATA;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, p) => a + (b - a) * p;
+const segAt = (t) => SEGS.find((s) => t >= s.start && t < s.end) ?? SEGS[SEGS.length - 1];
+const beatOf = (seg, t) => (t - seg.start) / seg.P;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* ---------- art tiles (original geometric motifs, no album art) ---------- */
+function tileSVG(song) {
+  const c = song.tile, m = song.motif;
+  let inner = '';
+  if (m === 'rings') for (let i = 5; i > 0; i--) inner += `<circle cx="150" cy="150" r="${i * 26}" fill="none" stroke="rgba(255,255,255,${0.08 + i * 0.03})" stroke-width="10"/>`;
+  if (m === 'sun') { inner += '<circle cx="150" cy="170" r="70" fill="rgba(255,230,200,0.35)"/>'; for (let i = 0; i < 6; i++) inner += `<rect x="0" y="${200 + i * 18}" width="300" height="8" fill="rgba(0,0,0,0.25)"/>`; }
+  if (m === 'stripes') for (let i = 0; i < 9; i++) inner += `<rect x="${i * 36 - 10}" y="0" width="16" height="300" fill="rgba(255,255,255,${0.05 + (i % 3) * 0.05})" transform="skewX(-12)"/>`;
+  if (m === 'grid') for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) inner += `<rect x="${18 + x * 46}" y="${18 + y * 46}" width="30" height="30" rx="4" fill="rgba(255,255,255,${(x + y) % 3 === 0 ? 0.28 : 0.08})"/>`;
+  return `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="${c}"/>${inner}</svg>`;
+}
+
+/* ---------- popup markup mirrored from src/ui/popup/popup.tsx ---------- */
+const IB = (inner) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">${inner}</svg>`;
+const TICKS = [[-36, 0], [-24, 33.333], [-12, 66.667], [-6, 83.333], [0, 100]];
+$('popup').innerHTML = `<main class="shell">
+  <header class="header">
+    <div class="brand"><svg class="brand-mark" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="6" width="2.5" height="6" fill="currentColor"/><rect x="6.75" y="2" width="2.5" height="12" fill="var(--accent)"/><rect x="11.5" y="5" width="2.5" height="7" fill="currentColor"/></svg><span class="brand-name">Pulsekey</span><span class="status-led" data-r="led" data-state="live"></span></div>
+    <div class="header-actions">
+      <div class="history-trigger"><button type="button" class="icon-btn">${IB('<path d="M2.5 8A5.5 5.5 0 1 0 4.2 4"/><path d="M2.5 2.5V5.2H5.2"/><path d="M8 5.2V8.2L10.2 9.6"/>')}</button></div>
+      <button type="button" class="icon-btn">${IB('<path d="M2 4.5H14"/><path d="M2 8H14"/><path d="M2 11.5H14"/><rect x="4.5" y="3" width="2.5" height="3" fill="var(--bg-chassis)"/><rect x="9.5" y="6.5" width="2.5" height="3" fill="var(--bg-chassis)"/><rect x="5.5" y="10" width="2.5" height="3" fill="var(--bg-chassis)"/>')}</button>
+      <button type="button" class="icon-btn">${IB('<path d="M13 8A5 5 0 1 1 11.4 4.3"/><path d="M13 2.5V5.5H10"/>')}</button>
+    </div>
+  </header>
+  <div class="source-row"><span class="source-tab" data-r="src"></span><button type="button" class="btn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8"/></svg><span>Stop</span></button></div>
+  <section class="faceplate">
+    <div class="readout-top">
+      <div class="bpm-block">
+        <div class="bpm-value-row"><span class="bpm-numeral" data-r="bpm" data-empty="true">--.-</span></div>
+        <div class="bpm-meta"><span class="unit-label">BPM</span><span class="beat-lamp"><span class="beat-lamp-core" data-r="lamp"></span></span></div>
+      </div>
+      <div class="mult-group"><button type="button" class="mult-btn" data-r="m1" disabled>½×</button><button type="button" class="mult-btn" data-r="m2" disabled>2×</button></div>
+    </div>
+    <div class="key-section">
+      <div class="key-row"><div class="key-main"><span class="key-label" data-r="key" data-empty="true">—</span></div><span class="code-stamp" data-r="stamp" data-empty="true">—</span></div>
+      <div class="conf-row"><div class="conf-track"><div class="conf-fill" data-r="conf" style="transition:none"></div></div><span class="conf-value" data-r="confv">—</span></div>
+    </div>
+  </section>
+  <section class="meter-section">
+    <div class="vu"><div class="vu-bar-row"><div class="vu-track"><div class="vu-fill" data-r="vu"></div><div class="vu-peak" data-r="peak"></div></div><span class="vu-clip-dot"></span></div>
+      <div class="vu-scale">${TICKS.map(([m, p]) => `<span class="vu-tick" style="left:${p}%"><span class="vu-tick-mark"></span><span>${m === 0 ? '0 dB' : m}</span></span>`).join('')}</div></div>
+    <div class="status-row"><span class="status-text" data-r="status"></span></div>
+  </section>
+  <div class="action-bar"><button type="button" class="btn">${IB('<path d="M3 12.5H13"/><path d="M8 3.5V9.5"/><path d="M5.5 7L8 9.5L10.5 7"/>')}<span>Tap tempo</span></button><button type="button" class="btn">${IB('<rect x="5.5" y="5.5" width="8" height="8"/><path d="M10.5 5.5V2.5H2.5V10.5H5.5"/>')}<span>Copy</span></button></div>
+  <footer class="footer"><span>100% local · No audio leaves this device</span></footer>
+</main>`;
+const P = {}; $('popup').querySelectorAll('[data-r]').forEach((el) => (P[el.dataset.r] = el));
+
+/* ---------- waveform bars + queue ---------- */
+const waveEl = $('wave');
+for (let i = 0; i < 120; i++) waveEl.appendChild(document.createElement('i'));
+const waveBars = [...waveEl.children];
+$('queue').innerHTML = [1, 2, 3, 4].map((id) => `<div class="qrow" data-q="${id}"><div class="qt" style="background:${SONGS[id].tile}"></div><div><div class="qn">${SONGS[id].title}</div><div class="qa">${SONGS[id].artist}</div></div><div class="qd">${mmss(SONGS[id].length)}</div></div>`).join('');
+
+let shownSong = 0;
+function setSong(id) {
+  if (shownSong === id) return;
+  shownSong = id;
+  const s = SONGS[id];
+  $('tab-title').textContent = `${s.title} · ${s.artist} — Crateline`;
+  $('omni-path').textContent = `/track/${s.slug}`;
+  $('art').innerHTML = tileSVG(s);
+  $('p-title').textContent = s.title;
+  $('p-artist').textContent = s.artist;
+  $('tp-title').textContent = s.title;
+  $('tp-artist').textContent = s.artist;
+  $('tp-tile').style.background = s.tile;
+  $('t-len').textContent = mmss(s.length);
+  P.src.textContent = `${s.title} · ${s.artist} — Crateline`;
+  DATA.peaks[id].forEach((v, i) => (waveBars[i].style.height = `${Math.max(8, v * 100).toFixed(1)}%`));
+  document.querySelectorAll('.qrow').forEach((r) => (r.dataset.current = r.dataset.q === String(id) ? 'true' : 'false'));
+}
+
+/* ---------- element anchors in window coordinates ---------- */
+function anchor(el) {
+  const cam = $('cam').getBoundingClientRect(), r = el.getBoundingClientRect();
+  const k = cam.width / 1280;
+  return { x: (r.left - cam.left + r.width / 2) / k, y: (r.top - cam.top + r.height / 2) / k };
+}
+$('popup').style.display = 'block';
+const A_ICON = anchor($('pk-ext')), A_NEXT = anchor($('next-btn')), A_2X = anchor(P.m2);
+const A_POP = { x: 824 + 180, y: 86 + 230 };
+$('popup').style.display = 'none';
+
+/* ---------- straps ---------- */
+// words: [text, beat, style]
+const CAPS = [
+  { seg: 'A', from: 0, to: 5, lines: [[['What', 0], ['BPM', 1]], [['is', 2], ['this?', 3, 'strap']]] },
+  { seg: 'A', from: 5, to: 8, lines: [[['One', 5], ['click.', 5.5]]] },
+  { seg: 'A', from: 8, to: 16, lines: [[['128.1 BPM', 8, 'strap']], [['G major · 9B', 10]]] },
+  { seg: 'B', from: 0, to: 4, lines: [[['Skip.', 0]], [['It keeps up.', 1]]] },
+  { seg: 'B', from: 4, to: 8, lines: [[['123.0 BPM', 4, 'strap']], [['F major · 7B', 5]]] },
+  { seg: 'C', from: 0, to: 4, lines: [[['Next.', 0]], [['Still on it.', 1]]] },
+  { seg: 'C', from: 4, to: 8, lines: [[['129.9 BPM', 4, 'strap']], [['B major · 1B', 5]]] },
+  { seg: 'D', from: 0, to: 3, lines: [[['And', 0], ['this', 0.5], ['one?', 1]]] },
+  { seg: 'D', from: 3, to: 5, lines: [[['62.5?', 3, 'strap']], [['Half-time.', 3.5, 'dim']]] },
+  { seg: 'D', from: 5, to: 8, lines: [[['One tap.', 5]], [['125.0 BPM', 5.5, 'strap']]] },
+];
+const capsEl = $('caps');
+CAPS.forEach((c, ci) => {
+  const div = document.createElement('div');
+  div.className = 'cap';
+  div.innerHTML = c.lines.map((line) => `<span class="cap-line">${line.map(([w, b, st]) => `<span class="cap-word ${st ?? ''}" data-b="${b}">${w}</span>`).join('')}</span>`).join('');
+  c.el = div;
+  c.words = [...div.querySelectorAll('.cap-word')];
+  capsEl.appendChild(div);
+});
+function renderCaps(t) {
+  const seg = segAt(t), b = beatOf(seg, t);
+  for (const c of CAPS) {
+    const on = c.seg === seg.id && b >= c.from && b < c.to;
+    c.el.style.display = on ? 'block' : 'none';
+    if (!on) continue;
+    for (const w of c.words) {
+      const wb = parseFloat(w.dataset.b);
+      const p = easeOut((b - wb) * seg.P / 0.11); // 110 ms wipe
+      w.style.visibility = b >= wb ? 'visible' : 'hidden';
+      w.style.clipPath = `inset(-10% ${((1 - p) * 100).toFixed(1)}% -10% 0)`;
+      w.style.transform = `translateX(${((1 - p) * -26).toFixed(1)}px)`;
+    }
+  }
+}
+
+/* ---------- camera ---------- */
+// keyframes per segment: [beat, focusX, focusY, zoom]
+const CAM = {
+  A: [[0, 640, 420, 1.0], [4, 640, 410, 1.1], [5.4, 1040, 220, 1.75], [7.4, 1000, 300, 1.8], [16, 1000, 305, 1.9]],
+  B: [[0, 760, 640, 1.65], [0.6, 760, 640, 1.65], [2, 1060, 160, 1.9], [3.8, 1000, 300, 1.8], [8, 1000, 305, 1.88]],
+  C: [[0, 640, 600, 1.35], [0.6, 640, 600, 1.35], [2, 1040, 200, 1.7], [3.8, 1000, 300, 1.75], [8, 1000, 305, 1.85]],
+  D: [[0, 700, 650, 1.6], [0.6, 700, 650, 1.6], [2, 1050, 180, 1.85], [3.6, 1040, 260, 2.0], [5.3, 1080, 220, 2.25], [8, 1060, 240, 2.3]],
+  E: [[0, 1040, 260, 2.3], [0.8, 900, 380, 1.2]],
+};
+function camAt(t) {
+  const seg = segAt(t), b = beatOf(seg, t), k = CAM[seg.id];
+  let i = 0;
+  while (i < k.length - 1 && b >= k[i + 1][0]) i++;
+  const a = k[i], c = k[Math.min(i + 1, k.length - 1)];
+  const p = c === a ? 0 : easeInOut((b - a[0]) / (c[0] - a[0]));
+  return { fx: lerp(a[1], c[1], p), fy: lerp(a[2], c[2], p), z: lerp(a[3], c[3], p) };
+}
+function applyCam(t) {
+  const { fx, fy, z } = camAt(t);
+  const s = 0.82 * z, W = 1080, H = 960;
+  let tx = W / 2 - fx * s, ty = H / 2 - fy * s;
+  tx = 1280 * s >= W ? clamp(tx, W - 1280 * s, 0) : (W - 1280 * s) / 2;
+  ty = 800 * s >= H ? clamp(ty, H - 800 * s, 0) : (H - 800 * s) / 2;
+  $('cam').style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+}
+
+/* ---------- cursor path: [beat, x, y] per segment, clicks at given beats ---------- */
+const CUR = {
+  A: { path: [[3.6, 760, 520], [5.6, A_ICON.x + 4, A_ICON.y + 4]], clicks: [6] },
+  B: { path: [[-0.4, A_NEXT.x + 3, A_NEXT.y + 3], [0.6, A_NEXT.x + 3, A_NEXT.y + 3], [2.6, A_ICON.x + 4, A_ICON.y + 4]], clicks: [0, 3] },
+  C: { path: [[-0.4, A_NEXT.x + 3, A_NEXT.y + 3], [0.6, A_NEXT.x + 3, A_NEXT.y + 3], [2.6, A_ICON.x + 4, A_ICON.y + 4]], clicks: [0, 3] },
+  D: { path: [[-0.4, A_NEXT.x + 3, A_NEXT.y + 3], [0.6, A_NEXT.x + 3, A_NEXT.y + 3], [2.6, A_ICON.x + 4, A_ICON.y + 4], [3.4, A_ICON.x + 4, A_ICON.y + 4], [4.7, A_2X.x + 3, A_2X.y + 3]], clicks: [0, 3, 5] },
+  E: { path: [[0, A_2X.x + 3, A_2X.y + 3], [1, A_2X.x + 60, A_2X.y + 140]], clicks: [] },
+};
+function renderCursor(t) {
+  const seg = segAt(t), b = beatOf(seg, t), c = CUR[seg.id];
+  const path = c.path;
+  let x, y;
+  if (b <= path[0][0]) { x = path[0][1]; y = path[0][2]; }
+  else {
+    let i = 0;
+    while (i < path.length - 1 && b >= path[i + 1][0]) i++;
+    const a = path[i], n = path[Math.min(i + 1, path.length - 1)];
+    const p = n === a ? 0 : easeInOut((b - a[0]) / (n[0] - a[0]));
+    x = lerp(a[1], n[1], p); y = lerp(a[2], n[2], p);
+  }
+  let vis = 1;
+  if (seg.id === 'A') vis = clamp((b - 3.6) / 0.4) * (1 - clamp((b - 7) / 0.5));
+  if (seg.id === 'B' || seg.id === 'C') vis = 1 - clamp((b - 3.6) / 0.5);
+  if (seg.id === 'E') vis = 1 - clamp(b / 0.6);
+  const pressed = c.clicks.some((cb) => b >= cb - 0.05 && b < cb + 0.22);
+  const cur = $('cursor');
+  cur.style.opacity = vis.toFixed(3);
+  cur.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${pressed ? 0.85 : 1})`;
+  const ICON_CLICKS = { A: [6], B: [3], C: [3], D: [3], E: [] };
+  $('pk-ext').dataset.pressed = ICON_CLICKS[seg.id].some((cb) => b >= cb - 0.05 && b < cb + 0.4) ? 'true' : 'false';
+  $('next-btn').dataset.pressed = seg.id !== 'A' && seg.id !== 'E' && b >= -0.05 && b < 0.25 ? 'true' : 'false';
+}
+
+/* ---------- popup state ---------- */
+function lamp(seg, t, mult) {
+  const period = seg.P * (seg.id === 'D' || seg.id === 'E' ? 2 : 1) / mult; // Temperature analysed at the half-time grid
+  const ph = (((t - seg.start) % period) + period) % period / period;
+  return ph < 0.08 ? ph / 0.08 : Math.exp(-(ph - 0.08) * 6.5);
+}
+function renderPopup(t) {
+  const seg = segAt(t), b = beatOf(seg, t), song = SONGS[seg.song];
+  let open = false, openAt = 0, bpmAt = 0, keyAt = 0, statusS = 0;
+  if (seg.id === 'A') { open = b >= 6; openAt = 6; bpmAt = 8; keyAt = 10; statusS = b < 6.4 ? -1 : b < 8 ? lerp(1, 4, (b - 6.4) / 1.6) : lerp(4, 15, (b - 8) / 7); }
+  else if (seg.id === 'E') { open = true; openAt = -10; }
+  else { open = b >= 3; openAt = 3; bpmAt = 3; keyAt = 3; statusS = lerp(5, 9, clamp((b - 3) / 5)); }
+  const pop = $('popup');
+  pop.style.display = open ? 'block' : 'none';
+  if (!open) return;
+  const po = easeOut((b - openAt) * seg.P / 0.14);
+  pop.style.opacity = po.toFixed(3);
+  pop.style.transform = `scale(${lerp(0.96, 1, po).toFixed(4)})`;
+  const mult = (seg.id === 'D' && b >= 5) || seg.id === 'E' ? 2 : 1;
+  const hasBpm = b >= bpmAt || seg.id === 'E', hasKey = b >= keyAt || seg.id === 'E';
+  const bpmShown = song.bpm * mult;
+  P.bpm.textContent = hasBpm ? bpmShown.toFixed(1) : '--.-';
+  if (hasBpm) P.bpm.removeAttribute('data-empty'); else P.bpm.setAttribute('data-empty', 'true');
+  const warmFrom = seg.id === 'A' ? bpmAt : seg.id === 'D' ? 5 : null; // the reading lands warm, then settles
+  const warm = warmFrom !== null && b >= warmFrom ? 1 - easeOut((b - warmFrom) * seg.P / 0.6) : 0;
+  P.bpm.style.color = warm > 0.01 ? `color-mix(in oklch, var(--accent) ${(warm * 100).toFixed(0)}%, var(--ink-primary))` : '';
+  P.m1.disabled = !hasBpm; P.m2.disabled = !hasBpm;
+  P.m2.setAttribute('aria-pressed', mult === 2 ? 'true' : 'false');
+  P.lamp.style.opacity = hasBpm ? lamp(seg, t, mult).toFixed(3) : '0';
+  P.key.textContent = hasKey ? song.key : '—';
+  P.stamp.textContent = hasKey ? song.code : '—';
+  if (hasKey) { P.key.removeAttribute('data-empty'); P.stamp.removeAttribute('data-empty'); } else { P.key.setAttribute('data-empty', 'true'); P.stamp.setAttribute('data-empty', 'true'); }
+  const conf = hasKey ? song.conf * (seg.id === 'A' ? easeOut((b - keyAt) / 3) : 1) : 0;
+  P.conf.style.transform = `scaleX(${conf.toFixed(3)})`;
+  P.confv.textContent = hasKey ? `${Math.round(conf * 100)}%` : '—';
+  const confident = seg.id === 'A' ? b >= 15 : seg.id === 'E';
+  P.led.dataset.state = confident ? 'confident' : 'live';
+  P.status.textContent = statusS < 0 ? 'Starting audio capture' : confident ? 'Paused — confident' : `Analyzing ${Math.floor(statusS)}s / 15s`;
+  const f = Math.min(DATA.levels.length - 1, Math.round(t * 30));
+  const db = DATA.levels[f];
+  let peak = -60;
+  for (let k = 0; k < 33 && f - k >= 0; k++) peak = Math.max(peak, DATA.levels[f - k]);
+  const n = (x) => clamp((x + 36) / 36);
+  P.vu.style.transform = `scaleX(${n(db).toFixed(4)})`;
+  P.vu.dataset.hot = db >= -6 ? 'true' : 'false';
+  P.peak.style.transform = `translateX(${(n(peak) > 0.01 ? (n(peak) - 1) * 100 : -102).toFixed(2)}%)`;
+}
+
+function renderBadge(t) {
+  const seg = segAt(t), b = beatOf(seg, t), song = SONGS[seg.song];
+  let text = '';
+  if (seg.id === 'A') text = b >= 8 ? song.badge : '';
+  else if (seg.id === 'E') text = song.badge;
+  else text = b < 0.3 ? SONGS[seg.song - 1].badge : b >= 2 ? song.badge : '';
+  const el = $('badge');
+  el.style.display = text ? 'block' : 'none';
+  el.textContent = text;
+}
+
+function renderPage(t) {
+  const seg = segAt(t);
+  setSong(seg.song);
+  const song = SONGS[seg.song];
+  const pos = seg.src + (t - seg.start);
+  $('p-meta').textContent = `${mmss(song.length)} · Single`;
+  $('t-cur').textContent = mmss(pos);
+  $('prog-fill').style.width = `${((pos / song.length) * 100).toFixed(2)}%`;
+  const played = Math.floor((pos / song.length) * 120);
+  waveBars.forEach((bar, i) => (bar.dataset.played = i <= played ? 'true' : 'false'));
+}
+
+function renderOutro(t) {
+  const seg = segAt(t);
+  const o = $('outro');
+  if (seg.id !== 'E') { o.style.display = 'none'; $('viewport').style.opacity = '1'; $('viewport').style.transform = ''; return; }
+  const b = beatOf(seg, t);
+  const fadeVp = easeOut(b * seg.P / 0.35);
+  $('viewport').style.opacity = (1 - fadeVp).toFixed(3);
+  o.style.display = 'block';
+  const rise = (el, beat, dy = 28, extra = '') => {
+    const p = easeOut((b - beat) * seg.P / 0.22);
+    el.style.opacity = (b >= beat ? p : 0).toFixed(3);
+    el.style.transform = `translateY(${((1 - p) * dy).toFixed(1)}px)${extra}`;
+  };
+  rise($('o-mark'), 0.5, 30);
+  rise($('o-name'), 0.5, 40);
+  rise($('o-line'), 1.5, 26);
+  rise($('o-sub'), 2.5, 20);
+  rise($('o-cta'), 3, 24, ' translateX(-50%)');
+  const ph = ((((t - seg.start) % (seg.P)) + seg.P) % seg.P) / seg.P;
+  const hit = Math.exp(-ph * 6) * (1 - clamp((t - (DURATION - 0.9)) / 0.6));
+  [['om1', 6, 12, 0.09], ['om2', 12, 14, 0.14], ['om3', 7, 12, 0.09]].forEach(([id, h, bottom, amt]) => {
+    const nh = h * (1 + amt * hit);
+    $(id).setAttribute('height', nh.toFixed(3));
+    $(id).setAttribute('y', (bottom - nh).toFixed(3));
+  });
+}
+
+window.renderFrame = function (t) {
+  t = Math.min(t, DURATION - 1e-4);
+  renderPage(t);
+  applyCam(t);
+  renderBadge(t);
+  renderPopup(t);
+  renderCursor(t);
+  renderCaps(t);
+  renderOutro(t);
+};
+
+if (new URLSearchParams(location.search).has('guides')) {
+  const g = (style) => { const d = document.createElement('div'); d.className = 'guide'; d.style.cssText = style; $('stage').appendChild(d); };
+  g('left:0;right:0;top:0;height:250px;background:rgba(255,0,0,.25)');
+  g('left:0;right:0;top:1536px;bottom:0;background:rgba(255,0,0,.25)');
+  g('right:0;width:140px;top:960px;height:576px;background:rgba(255,0,0,.25)');
+}
+const qt = new URLSearchParams(location.search).get('t');
+window.renderFrame(qt ? parseFloat(qt) : 0);
+window.__ready = document.fonts.ready.then(() => true);
+</script>
+</body>
+</html>

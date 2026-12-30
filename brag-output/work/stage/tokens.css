@@ -1,0 +1,132 @@
+/*
+ * Pulsekey design tokens
+ * World: low-light mastering booth (warm anodized charcoal-graphite chassis,
+ * matte ivory-paper numerals, tungsten-amber readout lamp).
+ * Light variant: warm anodized silver-aluminum chassis.
+ * All text pairs verified >= 4.5:1 contrast against their host surfaces.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces (single neutral ramp, warm ochre-charcoal tint) */
+  --bg-chassis: #161513;
+  --bg-faceplate: #1d1b18;
+  --bg-key: #25221e;
+  --bg-key-hover: #2d2924;
+  --bg-key-active: #1a1815;
+  --bg-stamp: #171512;
+
+  /* Hairlines */
+  --line-subtle: rgba(241, 234, 225, 0.085);
+  --line-strong: rgba(241, 234, 225, 0.16);
+  --line-inset: rgba(0, 0, 0, 0.42);
+  --line-accent: rgba(226, 164, 82, 0.45);
+
+  /* Text roles (three roles + accent) */
+  --ink-primary: #efe9df;
+  --ink-secondary: #a9a196;
+  --ink-muted: #948c80;
+  --ink-on-accent: #171512;
+
+  /* Accent & harmonized status hues */
+  --accent: #e2a452;
+  --accent-hover: #eab266;
+  --accent-dim: rgba(226, 164, 82, 0.18);
+  --status-error: #df6b57;
+  --status-error-bg: rgba(223, 107, 87, 0.12);
+  --status-live: #e2a452;
+  --status-ready: #9db08c;
+  --match-green: #8fb887;
+  --match-green-bg: #7ca874;
+  --match-green-ink: #121611;
+  --match-yellow: #dfb654;
+  --match-yellow-bg: #d6ad47;
+  --match-yellow-ink: #18150f;
+
+  /* Meter scale */
+  --meter-track: #141210;
+  --meter-fill: #c9c0b2;
+  --meter-fill-hot: #e2a452;
+  --meter-clip: #df6b57;
+  --meter-peak: #efe9df;
+  --meter-tick: rgba(241, 234, 225, 0.22);
+
+  /* Typography — max 5 sizes, weights 400-600 */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'Cascadia Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-key: 22px;
+  --text-bpm: 56px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing scale (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  /* Instrument radii (technical flat-top hardware) */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Motion (restrained, GPU-only transform & opacity) */
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 110ms;
+  --dur-med: 180ms;
+
+  /* Layout */
+  --popup-width: 360px;
+  --control-h: 32px;
+  --icon-btn-size: 28px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-chassis: #ece9e4;
+  --bg-faceplate: #f7f5f1;
+  --bg-key: #e2ded7;
+  --bg-key-hover: #d8d3ca;
+  --bg-key-active: #cec9bf;
+  --bg-stamp: #edeae4;
+
+  --line-subtle: rgba(29, 26, 22, 0.11);
+  --line-strong: rgba(29, 26, 22, 0.22);
+  --line-inset: rgba(29, 26, 22, 0.08);
+  --line-accent: rgba(123, 76, 13, 0.48);
+
+  --ink-primary: #1d1a16;
+  --ink-secondary: #544d44;
+  --ink-muted: #615a50;
+  --ink-on-accent: #f7f5f1;
+
+  --accent: #7b4c0d;
+  --accent-hover: #673f0a;
+  --accent-dim: rgba(123, 76, 13, 0.12);
+  --status-error: #a63a2a;
+  --status-error-bg: rgba(166, 58, 42, 0.09);
+  --status-live: #7b4c0d;
+  --status-ready: #3d6338;
+  --match-green: #2c5e27;
+  --match-green-bg: #2c5e27;
+  --match-green-ink: #f7f5f1;
+  --match-yellow: #705506;
+  --match-yellow-bg: #d4a93d;
+  --match-yellow-ink: #1d1a16;
+
+  --meter-track: #e4e0d8;
+  --meter-fill: #544d44;
+  --meter-fill-hot: #7b4c0d;
+  --meter-clip: #a63a2a;
+  --meter-peak: #1d1a16;
+  --meter-tick: rgba(29, 26, 22, 0.26);
+}

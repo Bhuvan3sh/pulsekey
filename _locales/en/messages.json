@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Pulsekey — Key & BPM Meter",
+    "description": "Extension name shown in Chrome Web Store and extensions list."
+  },
+  "extDescription": {
+    "message": "Local-only musical key and BPM detector for the active browser tab. No audio leaves your device.",
+    "description": "Short extension description."
+  },
+  "actionTitle": {
+    "message": "Pulsekey — Open Key & BPM Meter",
+    "description": "Tooltip for toolbar icon."
+  }
+}

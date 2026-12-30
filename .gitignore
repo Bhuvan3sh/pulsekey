@@ -1,0 +1,28 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+*.tmp
+.env
+.env.*
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Reel/site build workspace: keep the scripts and stage pages, not renders or audio
+brag-output/work/**
+!brag-output/work/**/
+!brag-output/work/*.mjs
+!brag-output/work/*.ts
+!brag-output/work/*.js
+!brag-output/work/stage/*.html
+!brag-output/work/stage/*.css
+!brag-output/work/stage/*.js
+brag-output/work/songs/
+brag-output/work/edge-profile/
+# Reel v2 carries commercial song excerpts in its audio: not redistributed
+brag-output/brag.mp4
+*.wav
+*.f32

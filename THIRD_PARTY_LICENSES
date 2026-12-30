@@ -1,0 +1,32 @@
+# Third-Party Licenses
+
+Pulsekey includes only permissive open-source dependencies (MIT, Apache-2.0, BSD, ISC). No GPL, AGPL, LGPL, or non-commercial packages are used.
+
+## Runtime Dependencies
+
+| Package | Version | License | Purpose |
+| --- | --- | --- | --- |
+| `preact` | `10.29.8` | MIT | Lightweight (~3 kB) UI library for the popup interface |
+
+## Development Dependencies
+
+| Package | Version | License | Purpose |
+| --- | --- | --- | --- |
+| `@types/chrome` | `0.0.299` | MIT | TypeScript definitions for Chrome MV3 APIs |
+| `@types/node` | `22.20.8` | MIT | TypeScript definitions for Node.js tooling |
+| `eslint` | `9.39.5` | MIT | Static code analysis |
+| `prettier` | `3.10.3` | MIT | Code formatting |
+| `tsx` | `4.23.16` | MIT | TypeScript runner for offline benchmarks |
+| `typescript` | `5.9.3` | Apache-2.0 | TypeScript compiler and typechecker |
+| `typescript-eslint` | `8.77.0` | MIT | ESLint parser and rules for TypeScript |
+| `vite` | `6.4.6` | MIT | Multi-entry bundler for MV3 extension outputs |
+| `vitest` | `2.1.9` | MIT | Unit test runner |
+
+## Signal Processing & Music Theory
+
+All DSP modules (FFT, biquad filters, anti-aliased resampler, ring buffer, STFT, HPSS, sparse CQT, tuning estimator, onset flux, autocorrelation, Fourier tempogram, IOI histogram, Ellis beat tracker, key profiles, chroma extraction, and key classifier) are original Pulsekey implementations in TypeScript with zero third-party audio libraries.
+
+Published music-cognition key profiles referenced by `src/dsp/key/profiles.ts`:
+- Krumhansl, C. L. (1990)
+- Temperley, D. (2005)
+- Albrecht, J. & Shanahan, D. (2013)

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulsekey</title>
+<meta name="claude:search" content="Landing page for Pulsekey, a free browser extension that reads the BPM and musical key of whatever is playing in a tab. Visitors watch a short promo and an install walkthrough, download the extension as a ZIP and follow seven install steps. Styled like a warm, dark piece of DJ hardware with an amber analogue VU meter.">
+<meta name="description" content="Pulsekey reads the BPM and key (with Camelot codes) of whatever is playing in your browser tab. Free, 100% local, for Chrome, Edge and Brave.">
+<meta property="og:title" content="Pulsekey: BPM + key from any tab">
+<meta property="og:description" content="Free browser extension for DJs. 100% local, nothing uploaded.">
+<meta property="og:image" content="promo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#161513;--face:#1d1b18;--key:#25221e;--key-h:#2d2924;--ink:#efe9df;--ink2:#a9a196;--mute:#948c80;--line:rgba(241,234,225,.09);--line2:rgba(241,234,225,.16);--inset:rgba(0,0,0,.42);--amber:#e2a452;--amber-h:#eab266;--on-amber:#171512;--disp:'Barlow Condensed','Bahnschrift',sans-serif;--sans:'Inter','Segoe UI',system-ui,sans-serif;--mono:'JetBrains Mono','Cascadia Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{position:sticky;top:0;z-index:5;background:rgba(22,21,19,.94);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none}
+.brand svg{width:22px;height:22px}
+nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+nav a{font-size:15px;color:var(--ink2);text-decoration:none;padding:10px 12px;border-radius:4px}
+nav a:hover{color:var(--ink);background:var(--key)}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;text-decoration:none;transition:background .12s}
+.btn-key{background:var(--key);color:var(--ink);box-shadow:inset 0 -2px 0 var(--inset)}
+.btn-key:hover{background:var(--key-h)}
+.btn-key:active{transform:translateY(1px);box-shadow:none}
+.btn-go{background:var(--amber);color:var(--on-amber);font-weight:600;font-size:17px;min-height:56px;padding:0 26px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+.btn-go:hover{background:var(--amber-h)}
+.btn-go:active{transform:translateY(1px);box-shadow:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.btn svg,button svg{width:18px;height:18px;flex:none}
+#snd[aria-pressed=true]{color:var(--amber)}
+
+.hero{padding-block:clamp(36px,6vw,80px) clamp(40px,6vw,88px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
+h1{font:600 clamp(52px,7.4vw,96px)/.95 var(--disp);text-transform:uppercase;margin:0 0 20px;letter-spacing:-.005em}
+.lede{font-size:18px;color:var(--ink2);max-width:34em;margin:0 0 28px}
+.lede b{color:var(--ink);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.cta small{font-size:14px;color:var(--mute)}
+
+/* faceplate: the earned moment */
+.face{margin-top:36px;background:var(--face);border-radius:6px;box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 0 rgba(255,255,255,.02);padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;max-width:560px}
+.meter{grid-row:span 2;width:168px;height:104px;background:#e9dcc2;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 6px 14px rgba(0,0,0,.18)}
+.meter text{font:500 9px var(--mono);fill:#3a3127}
+.read{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bpm{font:600 46px/1 var(--disp);font-variant-numeric:tabular-nums}
+.unit{font:500 13px var(--mono);color:var(--ink2)}
+.lamp{width:10px;height:10px;border-radius:50%;background:var(--amber);opacity:.12;align-self:center}
+.keyline{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink2)}
+.stamp{font:500 13px var(--mono);color:var(--amber);border:1px solid rgba(226,164,82,.45);border-radius:2px;padding:2px 7px;background:#171512}
+.face p{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--mute)}
+
+.phone{justify-self:center;width:min(100%,360px);aspect-ratio:9/16;background:#0c0d0f;border-radius:14px;padding:8px;box-shadow:0 0 0 1px var(--line2),0 30px 60px -30px rgba(0,0,0,.8)}
+.phone video{width:100%;height:100%;display:block;border-radius:8px;object-fit:cover;background:#0c0d0f}
+
+section{padding-block:clamp(48px,7vw,96px);border-top:1px solid var(--line)}
+h2{font:600 clamp(38px,4.6vw,56px)/1 var(--disp);text-transform:uppercase;margin:0 0 12px}
+.sub{color:var(--ink2);margin:0 0 32px;max-width:40em}
+.install{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
+.install .phone{position:sticky;top:96px}
+ol{list-style:none;margin:0;padding:0;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+ol li:first-child{padding-top:0}
+ol li::before{content:counter(s);font:600 26px/1 var(--disp);color:var(--amber);width:44px;height:44px;border:2px solid rgba(226,164,82,.55);border-radius:4px;display:flex;align-items:center;justify-content:center}
+ol h3{margin:0 0 4px;font-size:18px;font-weight:600}
+ol p{margin:0;color:var(--ink2)}
+.code{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#100f0d;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line);padding:4px 4px 4px 12px;font:500 15px var(--mono);color:var(--ink);flex-wrap:wrap}
+.code button{min-height:36px;padding:0 12px;font-size:14px}
+.note{margin-top:28px;background:var(--face);border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 20px;color:var(--ink2)}
+.note b{color:var(--ink);font-weight:600}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 40px;margin:0;padding:0;list-style:none}
+.facts li{padding-top:14px;border-top:2px solid var(--key)}
+.facts b{display:block;font-weight:600;margin-bottom:4px}
+.facts span{color:var(--ink2)}
+
+footer{border-top:1px solid var(--line);padding-block:36px 48px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer a{color:var(--ink2)}
+.ig{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500}
+.ig svg{width:18px;height:18px}
+
+@media(max-width:860px){
+  .hero .wrap,.install{grid-template-columns:minmax(0,1fr)}
+  .install .phone{position:static}
+  .phone{width:min(100%,320px)}
+  nav a.hide{display:none}
+}
+@media(max-width:480px){
+  .face{grid-template-columns:minmax(0,1fr)}
+  .meter{grid-row:auto;width:min(100%,220px);height:auto;aspect-ratio:168/104}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="6" width="2.5" height="6" fill="#efe9df"/><rect x="6.75" y="2" width="2.5" height="12" fill="#e2a452"/><rect x="11.5" y="5" width="2.5" height="7" fill="#efe9df"/></svg>Pulsekey</a>
+    <nav>
+      <a class="hide" href="#install">Install</a>
+      <a class="hide" href="https://www.instagram.com/mixer_fantastic/" target="_blank" rel="noopener">Instagram</a>
+      <button id="snd" class="btn-key" type="button" aria-pressed="false" aria-label="Background music"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7H6L10 3.5V14.5L6 11H3Z" fill="currentColor" stroke="none"/><path id="snd-wave" d="M12.5 6.5A3.5 3.5 0 0 1 12.5 11.5M14.5 4.5A6.5 6.5 0 0 1 14.5 13.5"/><path id="snd-x" d="M12.5 7L16 10.5M16 7L12.5 10.5"/></svg><span id="snd-label">Sound off</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>BPM + key from any tab.</h1>
+        <p class="lede">Pulsekey is a free browser extension for DJs. Play a track on YouTube, SoundCloud or any streaming site, click the icon, and get the tempo, key and <b>Camelot code</b> in seconds. <b>It all runs on your laptop.</b> No audio is uploaded.</p>
+        <div class="cta">
+          <a class="btn btn-go" id="dl" href="Pulsekey.zip" download="Pulsekey.zip"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M9 2.5V11"/><path d="M5.5 7.5L9 11L12.5 7.5"/><path d="M3 15H15"/></svg>Download Pulsekey.zip</a>
+          <small>Version 1.0.0 · 57 KB · Chrome, Edge, Brave</small>
+        </div>
+
+        <div class="face" aria-label="Pulsekey reading of this page's music">
+          <svg class="meter" viewBox="0 0 168 104" role="img" aria-label="VU meter">
+            <path d="M32 59.4A66 66 0 0 1 136 59.4" fill="none" stroke="#3a3127" stroke-width="1"/>
+            <path d="M117 42.8A66 66 0 0 1 136 59.4" fill="none" stroke="#b5402a" stroke-width="3"/>
+            <g id="ticks"></g>
+            <text x="20" y="78">−20</text><text x="77" y="80">VU</text><text x="134" y="78">+3</text>
+            <line id="needle" x1="84" y1="100" x2="84" y2="30" stroke="#1d1a16" stroke-width="1.6" stroke-linecap="round" transform="rotate(-52 84 100)"/>
+            <circle cx="84" cy="100" r="6" fill="#1d1a16"/>
+          </svg>
+          <div class="read"><span class="bpm" id="bpm">--.-</span><span class="unit">BPM</span><span class="lamp" id="lamp"></span></div>
+          <div class="keyline"><span id="key">Key —</span><span class="stamp" id="code">—</span></div>
+          <p id="face-note">Turn the sound on: this is Pulsekey's own reading of the music on this page.</p>
+        </div>
+      </div>
+      <div class="phone"><video src="promo.mp4" poster="promo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pulsekey promo: the extension reading four tracks as they play"></video></div>
+    </div>
+  </div>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install in a minute</h2>
+      <p class="sub">Pulsekey isn't in the Chrome Web Store yet, so you add it yourself. It takes seven steps and no account.</p>
+      <div class="install">
+        <div class="phone"><video src="tutorial.mp4" poster="tutorial.jpg" controls playsinline preload="metadata" aria-label="Install walkthrough video"></video></div>
+        <div>
+          <ol>
+            <li><div><h3>Download the ZIP</h3><p>Grab <a href="Pulsekey.zip" download="Pulsekey.zip">Pulsekey.zip</a> from this page.</p></div></li>
+            <li><div><h3>Unzip it</h3><p>Right-click the file and choose Extract All. You'll get a folder called Pulsekey.</p></div></li>
+            <li><div><h3>Open the extensions page</h3><p>Paste this into the address bar.</p>
+              <span class="code"><span id="url">chrome://extensions</span><button class="btn-key" type="button" data-copy="url">Copy</button></span>
+              <p style="margin-top:8px">On Edge it's <span class="code" style="margin:0;padding:2px 10px">edge://extensions</span></p></div></li>
+            <li><div><h3>Turn on Developer mode</h3><p>The switch is at the top right of the page (bottom left on Edge).</p></div></li>
+            <li><div><h3>Click Load unpacked</h3><p>Pick the Pulsekey folder you just unzipped, the one with manifest.json inside.</p></div></li>
+            <li><div><h3>Pin it</h3><p>Open the puzzle icon in the toolbar and pin Pulsekey so it's always one click away.</p></div></li>
+            <li><div><h3>Play music and click</h3><p>Start any track in a tab and click the Pulsekey icon. BPM shows in about four seconds and the key settles within fifteen.</p></div></li>
+          </ol>
+          <p class="note"><b>Keep the folder where it is.</b> The browser loads Pulsekey from that folder, so deleting or moving it removes the extension. To update, replace the folder and press the reload arrow on Pulsekey's card.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Made for the crate dig</h2>
+      <ul class="facts">
+        <li><b>Camelot codes built in</b><span>See 8A or 9B next to the key, so you know at a glance what mixes in.</span></li>
+        <li><b>Half-time? One tap</b><span>Hit ½× or 2× when a track reads at half or double tempo.</span></li>
+        <li><b>Nothing leaves your laptop</b><span>Audio is analysed in the browser. No account, no upload, no tracking.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="ig" href="https://www.instagram.com/mixer_fantastic/" target="_blank" rel="noopener"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="14" height="14" rx="4"/><circle cx="9" cy="9" r="3.2"/><circle cx="13.2" cy="4.8" r="0.6" fill="currentColor"/></svg>@mixer_fantastic</a>
+    <span>Pulsekey 1.0.0 · Free · Works in Chromium browsers</span>
+    <span>Background music is an original loop made for this page.</span>
+  </div>
+</footer>
+
+<script>
+{
+  const READ = { bpm: '128.1', key: 'C major', code: '8B' }; // Pulsekey's estimators run on loop.mp3
+  const BEAT = 60 / 128;
+  const $ = (id) => document.getElementById(id);
+  const sndBtn = $('snd'), needle = $('needle'), lamp = $('lamp');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // tick marks along the meter arc
+  $('ticks').innerHTML = Array.from({ length: 11 }, (_, i) => {
+    const a = (-52 + i * 10.4) * Math.PI / 180, r1 = 66, r2 = i % 5 === 0 ? 57 : 61;
+    const p = (r) => `${(84 + r * Math.sin(a)).toFixed(1)} ${(100 - r * Math.cos(a)).toFixed(1)}`;
+    return `<path d="M${p(r1)}L${p(r2)}" stroke="${i > 7 ? '#b5402a' : '#3a3127'}" stroke-width="1.2"/>`;
+  }).join('');
+
+  let ctx = null, gain = null, analyser = null, buf = null, src = null, startedAt = 0, on = false, raf = 0;
+  let wanted = true;
+  try { wanted = localStorage.getItem('pk-sound') !== 'off'; } catch (e) { /* storage unavailable: default on */ }
+
+  async function ensureAudio() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    gain = ctx.createGain(); gain.gain.value = 0;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+    gain.connect(analyser); analyser.connect(ctx.destination);
+    const res = await fetch('loop.mp3');
+    if (!res.ok) throw new Error(`loop.mp3: ${res.status}`);
+    buf = await ctx.decodeAudioData(await res.arrayBuffer());
+  }
+
+  function setUI() {
+    sndBtn.setAttribute('aria-pressed', String(on));
+    $('snd-label').textContent = on ? 'Sound on' : 'Sound off';
+    $('snd-wave').style.display = on ? '' : 'none';
+    $('snd-x').style.display = on ? 'none' : '';
+    $('bpm').textContent = on ? READ.bpm : '--.-';
+    $('key').textContent = on ? READ.key : 'Key —';
+    $('code').textContent = on ? READ.code : '—';
+    $('face-note').textContent = on ? "That's Pulsekey's own reading of the loop playing now." : "Turn the sound on: this is Pulsekey's own reading of the music on this page.";
+  }
+
+  async function start() {
+    try {
+      await ensureAudio();
+      await ctx.resume();
+      src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain);
+      startedAt = ctx.currentTime + 0.05; src.start(startedAt);
+      gain.gain.cancelScheduledValues(ctx.currentTime);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 1.2);
+      on = true; setUI(); if (!reduce) loop();
+    } catch (e) {
+      console.error('Background music failed to start:', e);
+      on = false; setUI();
+    }
+  }
+
+  function stop() {
+    if (!src) return;
+    const s = src; src = null; on = false; setUI();
+    gain.gain.cancelScheduledValues(ctx.currentTime);
+    gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.25);
+    s.stop(ctx.currentTime + 0.3);
+  }
+
+  const data = new Float32Array(1024);
+  let level = 0;
+  function loop() {
+    cancelAnimationFrame(raf);
+    const tick = () => {
+      let target = 0;
+      if (on) {
+        analyser.getFloatTimeDomainData(data);
+        let sum = 0; for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+        const db = 20 * Math.log10(Math.sqrt(sum / data.length) + 1e-6);
+        target = Math.min(1, Math.max(0, (db + 34) / 30));
+        const ph = (((ctx.currentTime - startedAt) % BEAT) + BEAT) % BEAT / BEAT;
+        lamp.style.opacity = (ph < 0.08 ? 0.12 + ph / 0.08 * 0.88 : 0.12 + 0.88 * Math.exp(-(ph - 0.08) * 6.5)).toFixed(3);
+      } else lamp.style.opacity = '0.12';
+      level += (target - level) * (target > level ? 0.35 : 0.08); // needle ballistics: quick up, slow fall
+      needle.setAttribute('transform', `rotate(${(-52 + level * 104).toFixed(2)} 84 100)`);
+      if (on || level > 0.005) raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  sndBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (on) { stop(); wanted = false; } else { start(); wanted = true; }
+    try { localStorage.setItem('pk-sound', wanted ? 'on' : 'off'); } catch (err) { /* ignore */ }
+    if (!reduce) loop();
+  });
+
+  // Browsers only allow sound after the visitor interacts, so the loop fades in on the first click, tap or key.
+  const first = (e) => {
+    removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
+    if (wanted && !on && !sndBtn.contains(e.target)) start();
+  };
+  addEventListener('pointerdown', first, true);
+  addEventListener('keydown', first, true);
+
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select and copy'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  }));
+
+  setUI();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+
+.pk-host {
+  
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  
+  pointer-events: none;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pk-pill {
+  --pk-bg: #161513;
+  --pk-surface: #1d1b18;
+  --pk-stamp: #171512;
+  --pk-ink: #efe9df;
+  --pk-muted: #9a9286;
+  --pk-accent: #e2a452;
+  --pk-ready: #9db08c;
+  --pk-error: #df6b57;
+  --pk-border: rgba(241, 234, 225, 0.12);
+  --pk-border-strong: rgba(241, 234, 225, 0.18);
+  --pk-hover: #25221e;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 6px 8px 6px 10px;
+  background-color: var(--pk-bg);
+  color: var(--pk-ink);
+  border: 1px solid var(--pk-border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.pk-pill[data-theme='light'] {
+  --pk-bg: #f7f5f1;
+  --pk-surface: #ece9e4;
+  --pk-stamp: #edeae4;
+  --pk-ink: #1d1a16;
+  --pk-muted: #615a50;
+  --pk-accent: #7b4c0d;
+  --pk-ready: #3d6338;
+  --pk-error: #a63a2a;
+  --pk-border: rgba(29, 26, 22, 0.14);
+  --pk-border-strong: rgba(29, 26, 22, 0.24);
+  --pk-hover: #e2ded7;
+}
+
+.pk-pill[data-dragging='true'] {
+  cursor: grabbing;
+  border-color: var(--pk-border-strong);
+}
+
+.pk-pill[hidden] {
+  display: none;
+}
+
+.pk-dot {
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--pk-muted);
+}
+
+.pk-dot[data-state='live'] {
+  background-color: var(--pk-accent);
+}
+
+.pk-dot[data-state='ready'] {
+  background-color: var(--pk-ready);
+}
+
+.pk-dot[data-state='error'] {
+  background-color: var(--pk-error);
+}
+
+.pk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pk-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pk-metrics[hidden] {
+  display: none;
+}
+
+.pk-bpm {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pk-bpm-val {
+  color: var(--pk-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pk-bpm-unit {
+  color: var(--pk-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.pk-key-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.pk-key-group[hidden] {
+  display: none;
+}
+
+.pk-key-label {
+  color: var(--pk-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 18px;
+  padding: 0 5px;
+  background-color: var(--pk-stamp);
+  color: var(--pk-accent);
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.pk-sep {
+  width: 1px;
+  height: 12px;
+  background-color: var(--pk-border-strong);
+  flex: 0 0 1px;
+}
+
+.pk-sep[hidden] {
+  display: none;
+}
+
+.pk-track {
+  color: var(--pk-ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.pk-track[data-secondary='true'] {
+  color: var(--pk-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.pk-track[hidden] {
+  display: none;
+}
+
+.pk-caption {
+  color: var(--pk-muted);
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pk-caption[hidden] {
+  display: none;
+}
+
+.pk-close {
+  all: unset;
+  box-sizing: border-box;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  border-radius: 2px;
+  color: var(--pk-muted);
+  cursor: pointer;
+}
+
+.pk-close:hover {
+  background-color: var(--pk-hover);
+  color: var(--pk-ink);
+}
+
+.pk-close:focus-visible {
+  outline: 1px solid var(--pk-accent);
+  outline-offset: 1px;
+  color: var(--pk-ink);
+}

@@ -1,0 +1,13 @@
+How to install Pulsekey in 30 seconds (Chrome, Edge or Brave):
+
+1. Download Pulsekey.zip (link in bio)
+2. Unzip it: right-click → Extract All
+3. Go to chrome://extensions (Edge: edge://extensions)
+4. Turn on Developer mode (top right)
+5. Click Load unpacked → pick the Pulsekey folder
+6. Click the puzzle icon → pin Pulsekey
+7. Play any track in a tab and click the icon: BPM + key in seconds
+
+Keep the folder where it is; the browser loads it from there. 100% local, no audio leaves your laptop.
+
+#djlife #djtips #harmonicmixing #camelot #bpm #chromeextension #tutorial
