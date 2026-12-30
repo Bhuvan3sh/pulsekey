@@ -75,3 +75,7 @@ Format:
   - The faceplate shows Pulsekey's real reading of that loop: 128.1 BPM, C major 8B.
   - The promo video is served without its audio track, so no commercial song recordings are hosted on the site.
   - Not deployed anywhere yet. Checked locally at desktop and 375px widths: no sideways scroll, and the ZIP is served with HTTP 200 (56,847 bytes).
+
+### 2026-12-30T13:05Z — `Claude (Opus 5.5)` — `Configured`
+- **Affected Files / Paths:** `.gitignore`, repository root (new git repo, `origin` → github.com/Bhuvan3sh/pulsekey, private)
+- **Summary & Rationale:** Put the project under git and pushed it to a new private GitHub repo as the first commit, `243a911`. `.gitignore` now keeps out render frames, still captures, decoded song audio (`*.wav`, `*.f32`, `work/songs/`), Edge's capture profile, `.claude/settings.local.json`, and `brag-output/brag.mp4`, because that reel's audio contains commercial song excerpts. The reel build scripts and stage pages are tracked. I declined a request to make "I Gotta Feeling" the landing page's default background audio, because hosting a commercial recording on a public site redistributes it. The original loop stays.
