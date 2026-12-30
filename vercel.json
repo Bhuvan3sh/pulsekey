@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'Static site — skipping install'",
+  "buildCommand": "",
+  "outputDirectory": "brag-output/site"
+}

@@ -91,3 +91,7 @@ Format:
 ### 2026-12-30T11:25Z — `Antigravity` — `Added` / `Modified`
 - **Affected Files / Paths:** `.github/workflows/pages.yml`, `brag-output/site/index.html`
 - **Summary & Rationale:** Added a GitHub Pages deployment workflow serving `brag-output/site/` on pushes to `main` (and manual `workflow_dispatch`). Audited the page visually across 1440px, 768px, 375px, and 320px viewports and applied targeted responsive fixes: kept the `chrome://extensions` copy box on one line at 320px, kept `.facts` in three even columns above 640px (single column below) to eliminate the orphan item at 768px, expanded the primary download button to full width below 480px, matched the phone frame's concentric outer/inner radius (16px/8px), raised nav link height to 44px, and added `text-wrap: balance`/`pretty` to headings and body copy.
+
+### 2026-12-30T12:10Z — `Antigravity` — `Added`
+- **Affected Files / Paths:** `vercel.json`
+- **Summary & Rationale:** Fixed Vercel `404 NOT_FOUND` on the landing page. Without `vercel.json`, Vercel auto-detected the root Vite Chrome extension build and deployed `dist/`, which contains no `index.html`. Configured Vercel to skip the extension build (`framework: null`, empty `buildCommand`) and serve `brag-output/site/` directly.
