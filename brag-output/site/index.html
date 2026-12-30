@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pulsekey</title>
+<title>Pulsekey — BPM + Key from Any Tab</title>
+<meta name="theme-color" content="#161513">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23161513'/%3E%3Crect x='2' y='6' width='2.5' height='6' fill='%23efe9df'/%3E%3Crect x='6.75' y='2' width='2.5' height='12' fill='%23e2a452'/%3E%3Crect x='11.5' y='5' width='2.5' height='7' fill='%23efe9df'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Landing page for Pulsekey, a free browser extension that reads the BPM and musical key of whatever is playing in a tab. Visitors watch a short promo and an install walkthrough, download the extension as a ZIP and follow seven install steps. Styled like a warm, dark piece of DJ hardware.">
 <meta name="description" content="Pulsekey reads the BPM and key (with Camelot codes) of whatever is playing in your browser tab. Free, 100% local, for Chrome, Edge and Brave.">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Pulsekey: BPM + key from any tab">
 <meta property="og:description" content="Free browser extension for DJs. 100% local, nothing uploaded.">
 <meta property="og:image" content="promo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="promo.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#161513;--face:#1d1b18;--key:#25221e;--key-h:#2d2924;--ink:#efe9df;--ink2:#a9a196;--mute:#948c80;--line:rgba(241,234,225,.09);--line2:rgba(241,234,225,.16);--inset:rgba(0,0,0,.42);--amber:#e2a452;--amber-h:#eab266;--on-amber:#171512;--disp:'Barlow Condensed','Bahnschrift',sans-serif;--sans:'Inter','Segoe UI',system-ui,sans-serif;--mono:'JetBrains Mono','Cascadia Mono',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
@@ -114,7 +119,7 @@ footer a{color:var(--ink2)}
           <small>Version 1.0.0 · 57 KB · Chrome, Edge, Brave</small>
         </div>
       </div>
-      <div class="phone"><video src="promo.mp4" poster="promo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pulsekey promo: the extension reading four tracks as they play"></video></div>
+      <div class="phone"><video id="promo" src="promo.mp4" poster="promo.jpg" autoplay muted loop playsinline preload="metadata" width="720" height="1280" aria-label="Pulsekey promo: the extension reading four tracks as they play"></video></div>
     </div>
   </div>
 
@@ -123,7 +128,7 @@ footer a{color:var(--ink2)}
       <h2>Install in a minute</h2>
       <p class="sub">Pulsekey isn't in the Chrome Web Store yet, so you add it yourself. It takes seven steps and no account.</p>
       <div class="install">
-        <div class="phone"><video src="tutorial.mp4" poster="tutorial.jpg" controls playsinline preload="metadata" aria-label="Install walkthrough video"></video></div>
+        <div class="phone"><video src="tutorial.mp4" poster="tutorial.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="Install walkthrough video"></video></div>
         <div>
           <ol>
             <li><div><h3>Download the ZIP</h3><p>Grab <a href="Pulsekey.zip" download="Pulsekey.zip">Pulsekey.zip</a> from this page.</p></div></li>
@@ -162,6 +167,10 @@ footer a{color:var(--ink2)}
 </footer>
 
 <script>
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const promo = document.getElementById('promo');
+  if (promo) { promo.removeAttribute('autoplay'); promo.pause(); promo.setAttribute('controls', ''); }
+}
 document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; }
   catch (e) { b.textContent = 'Select and copy'; }

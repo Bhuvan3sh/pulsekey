@@ -3,5 +3,29 @@
   "framework": null,
   "installCommand": "echo 'Static site — skipping install'",
   "buildCommand": "",
-  "outputDirectory": "brag-output/site"
+  "outputDirectory": "brag-output/site",
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(mp4|jpg|webp)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Pulsekey.zip",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=\"Pulsekey.zip\"" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    }
+  ]
 }

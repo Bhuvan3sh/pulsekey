@@ -95,3 +95,10 @@ Format:
 ### 2026-12-30T12:10Z — `Antigravity` — `Added`
 - **Affected Files / Paths:** `vercel.json`
 - **Summary & Rationale:** Fixed Vercel `404 NOT_FOUND` on the landing page. Without `vercel.json`, Vercel auto-detected the root Vite Chrome extension build and deployed `dist/`, which contains no `index.html`. Configured Vercel to skip the extension build (`framework: null`, empty `buildCommand`) and serve `brag-output/site/` directly.
+
+### 2026-12-30T12:13Z — `Antigravity` — `Modified`
+- **Affected Files / Paths:** `vercel.json`, `brag-output/site/index.html`, `brag-output/site/promo.mp4`, `brag-output/site/promo.jpg`, `brag-output/site/tutorial.mp4`, `brag-output/site/tutorial.jpg`
+- **Summary & Rationale:** Optimized the landing page for Vercel delivery and faster loads:
+  - Re-encoded `brag-output/site/` videos and posters to 720×1280 (`libx264` CRF 25, `yuv420p`, `+faststart`, 96 kbps AAC for tutorial audio; JPEG `-q:v 4`), cutting total media size from 6.47 MB to 1.83 MB (−71.7%) while keeping >2× pixel density for the 344px phone frame. Source reels in `brag-output/` are untouched.
+  - Updated `brag-output/site/index.html`: added inline SVG favicon (prevents `/favicon.ico` 404), `theme-color`, `og:type`, `twitter:card`, `promo.jpg` high-priority preload, explicit video dimensions, trimmed unused Google Fonts weights (`Barlow Condensed:500`, `JetBrains Mono:400`), changed `tutorial.mp4` to `preload="none"`, and paused hero autoplay when `prefers-reduced-motion: reduce` is set.
+  - Updated `vercel.json`: added `cleanUrls`, security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), `Content-Disposition: attachment` for `/Pulsekey.zip`, and `Cache-Control` with `stale-while-revalidate` for media and ZIP assets.
